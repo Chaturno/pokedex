@@ -1,18 +1,27 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 import requests
 from services.pokemon_service import pokemon_service
 from repositories.pokemon_repository import get_pokemon_from_db, get_all_pokemons_from_db
 from schemas.pokemon import Pokemon
 from db.database_connexion import get_connection
 import json
+from core.security import verify_token
 #from repositories.pokemon_repository import get_pokemon_by_number
 from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
 #from services.pokemon_service import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
+from fastapi.middleware.cors import CORSMiddleware
+
 
 BASE_URL = "https://pokeapi.co/api/v2/pokemon/"
 app = FastAPI()
 
-@app.get("/pokemon/{number}")
+app.add_middleware(    
+    CORSMiddleware,    
+    allow_origins=["*"],    
+    allow_methods=["*"],    
+    allow_headers=["*"],)
+
+@app.get("/pokemons/{number}")
 def get_pokemon(number: int):
     pokemon = get_pokemon_from_db(number)
     if pokemon is None:
@@ -20,20 +29,36 @@ def get_pokemon(number: int):
     return pokemon
 
 
-@app.get("/pokemon/{number}/scan")
+@app.get("/pokemons/{number}/scan", dependencies=[Depends(verify_token)])
 def scan_pokemon(number: int):
+
     print("Appel du scan du Pokémon")
     return pokemon_service(number)
     
 
-@app.get("/pokemons/")
+@app.get("/pokemons")
 def get_all_pokemons():
     print("Appel des Pokémons de la base SQL")
     return get_all_pokemons_from_db()
 
 
-'''
+@app.get("/",dependencies=[Depends(verify_token)])
+def secu():
+    return {"message": "Bienvenue !"}
 
+
+
+
+
+
+'''
+app.add_middleware(    
+    CORSMiddleware,    
+    allow_origins=["*"],    
+    allow_methods=["*"],    
+    allow_headers=["*"],)
+'''
+'''
 Le code suivant était associé à main.py avant la partie Service métier. Il est obsolète. 
 if Presence_Interne==0:
     pokemon_data = get_pokemon_from_api(number)
