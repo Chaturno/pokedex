@@ -9,16 +9,12 @@ import json
 from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
 #from services.pokemon_service import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
 
-# L'import fonctionne car nous faisons appel au fichier schemas/pokemon.py puis nous récupérons la classe Pokémon
-
 BASE_URL = "https://pokeapi.co/api/v2/pokemon/"
 app = FastAPI()
 
 @app.get("/pokemon/{number}")
 def get_pokemon(number: int):
-    # 1. Recherche dans SQLite via le repository
     pokemon = get_pokemon_from_db(number)
-    # 3. Absent -> 404
     if pokemon is None:
         raise HTTPException(status_code=404, detail=f"Pokémon n°{number} introuvable")
     return pokemon

@@ -37,7 +37,6 @@ def pokemon_service(pokemon_number: int):
             if previous_number > 151:
                 previous_number = None
 
-        # On transforme les données brutes de PokéAPI en objet Pokemon
         pokemon = Pokemon(
             number=pokemon_data["id"],
             name=pokemon_data["name"],
