@@ -36,4 +36,8 @@ def get_evolution_pokemon_from_api(pokemon_number: int):
     return response.json()
 
 
+def get_evolution_chain_from_api(evolution_chain_url: str):
+    response = requests.get(evolution_chain_url)
+    response.raise_for_status()
+    return response.json()
 

@@ -3,7 +3,7 @@ import json
 import requests
 from db.database_connexion import get_connection
 from schemas.pokemon import Pokemon
-
+from typing import Optional
 
 def import_from_api_2_db(pokemon: Pokemon):
      connection = get_connection()
@@ -188,11 +188,6 @@ def get_search_from_db(name: Optional[str] = None, type: Optional[str] = None, m
                results.append(pokemon)
 
      return {"count": len(results), "results": results}
-
-def get_evolution_chain_from_api(evolution_chain_url: str):
-    response = requests.get(evolution_chain_url, timeout=10)
-    response.raise_for_status()
-    return response.json()
 
 def import_evolution_2_db(from_number: int, to_number: int):
      connection = get_connection()

@@ -10,6 +10,7 @@ from core.security import verify_token
 from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
 #from services.pokemon_service import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Optional
 
 
 BASE_URL = "https://pokeapi.co/api/v2/pokemon/"
@@ -77,9 +78,10 @@ max_weight: Optional[int] = None
     return get_search_from_db(type=type, min_height=min_height, max_height=max_height, min_weight=min_weight, max_weight=max_weight)
 
 
-
-
-
+@app.get("/pokemons/{number}/evolutions")
+def pokemons_evolution(number: int):
+    print("Appel des évolutions du Pokémon")
+    return get_evolution_pokemon_from_api(number)
 
 '''
 app.add_middleware(    
