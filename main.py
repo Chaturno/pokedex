@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI, HTTPException
 import requests
 from services.pokemon_service import pokemon_service
-from repositories.pokemon_repository import get_pokemon_from_db, get_all_pokemons_from_db
+from repositories.pokemon_repository import get_pokemon_from_db, get_all_pokemons_from_db, get_stats_from_db, get_types_from_db, get_records_from_db, get_search_from_db
 from schemas.pokemon import Pokemon
 from db.database_connexion import get_connection
 import json
@@ -45,6 +45,36 @@ def get_all_pokemons():
 @app.get("/",dependencies=[Depends(verify_token)])
 def secu():
     return {"message": "Bienvenue !"}
+
+
+
+@app.get("/stats/")
+def get_stats():
+    print("Appel des Pokémons de la base SQL")
+    return get_stats_from_db()
+
+
+@app.get("/stats/types")
+def get_stats():
+    print("Appel des Pokémons de la base SQL")
+    return get_types_from_db()
+
+
+@app.get("/stats/records")
+def get_stats():
+    print("Appel des Pokémons de la base SQL")
+    return get_records_from_db()
+
+@app.get("/search")
+def search_pokemons(
+type: Optional[str] = None,
+min_height: Optional[int] = None,
+max_height: Optional[int] = None, 
+min_weight: Optional[int] = None,
+max_weight: Optional[int] = None
+):
+    print("Appel des Pokémons de la base SQL")
+    return get_search_from_db(type=type, min_height=min_height, max_height=max_height, min_weight=min_weight, max_weight=max_weight)
 
 
 
