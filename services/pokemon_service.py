@@ -1,5 +1,5 @@
-from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_chain_from_api
-from repositories.pokemon_repository import presence_francaise, get_pokemon_from_db, import_from_api_2_db, import_evolution_2_db
+from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api
+from repositories.pokemon_repository import presence_francaise, get_pokemon_from_db, import_from_api_2_db
 from schemas.pokemon import Pokemon
 
 
@@ -50,9 +50,6 @@ def pokemon_service(pokemon_number: int):
         import_from_api_2_db(pokemon)
         return pokemon
 
-def save_evolutions(etape):
-    from_number = etape["from_number"]
-    to_number = etape["to_number"]
-    import_evolution_2_db(from_number, to_number)
+
 
 

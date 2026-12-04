@@ -188,15 +188,3 @@ def get_search_from_db(name: Optional[str] = None, type: Optional[str] = None, m
                results.append(pokemon)
 
      return {"count": len(results), "results": results}
-
-def import_evolution_2_db(from_number: int, to_number: int):
-     connection = get_connection()
-     try:
-          cursor = connection.cursor()
-          cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE from_number = ? AND to_number = ?", (from_number, to_number))
-          row = cursor.fetchone()
-          if row is None:
-               cursor.execute("INSERT INTO pokemon_evolutions (from_number, to_number) VALUES (?, ?)", (from_number, to_number))
-               connection.commit()
-     finally:
-          connection.close()

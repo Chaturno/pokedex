@@ -1,14 +1,14 @@
 from fastapi import Depends, FastAPI, HTTPException
 import requests
 from services.pokemon_service import pokemon_service
-from repositories.pokemon_repository import get_pokemon_from_db, get_all_pokemons_from_db, get_stats_from_db, get_types_from_db, get_records_from_db, get_search_from_db
+from repositories.pokemon_repository import get_pokemon_from_db, get_stats_from_db, get_types_from_db, get_records_from_db, get_search_from_db
 from schemas.pokemon import Pokemon
 from db.database_connexion import get_connection
 import json
 from core.security import verify_token
 #from repositories.pokemon_repository import get_pokemon_by_number
-from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
-#from services.pokemon_service import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_evolution_pokemon_from_api
+from clients.pokeapi import get_pokemon_from_api, get_evolution_chain_idurl_from_api,get_species_from_api, get_types_from_api
+#from services.pokemon_service import get_pokemon_from_api, get_species_from_api, get_types_from_api
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 
@@ -28,6 +28,14 @@ def get_pokemon(number: int):
     if pokemon is None:
         raise HTTPException(status_code=404, detail=f"Pokémon n°{number} introuvable")
     return pokemon
+
+@app.get("/pokemons_from_API/{number}")
+def get_pokemon_byAPI(number: int): ### Fonction volontairement créée pour récupérer les infos du Pokémon depuis l'API du serveur
+    pokemon = get_pokemon_from_api(number)
+    if pokemon is None:
+        raise HTTPException(status_code=404, detail=f"Pokémon n°{number} introuvable")
+    return pokemon
+
 
 
 @app.get("/pokemons/{number}/scan", dependencies=[Depends(verify_token)])
@@ -78,10 +86,14 @@ max_weight: Optional[int] = None
     return get_search_from_db(type=type, min_height=min_height, max_height=max_height, min_weight=min_weight, max_weight=max_weight)
 
 
+
+
 @app.get("/pokemons/{number}/evolutions")
 def pokemons_evolution(number: int):
     print("Appel des évolutions du Pokémon")
-    return get_evolution_pokemon_from_api(number)
+    return get_evolutions(number)
+
+
 
 '''
 app.add_middleware(    
