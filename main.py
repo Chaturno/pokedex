@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI, HTTPException
 import requests
 from services.pokemon_service import pokemon_service
-from repositories.pokemon_repository import get_pokemon_from_db, get_stats_from_db, get_types_from_db, get_records_from_db, get_search_from_db
+from repositories.pokemon_repository import get_pokemon_from_db, get_stats_from_db, get_types_from_db, get_records_from_db, get_search_from_db, get_evolution_root_from_db, get_evolution_tree_from_db, get_all_pokemons_from_db
 from schemas.pokemon import Pokemon
 from db.database_connexion import get_connection
 import json
@@ -86,12 +86,15 @@ max_weight: Optional[int] = None
     return get_search_from_db(type=type, min_height=min_height, max_height=max_height, min_weight=min_weight, max_weight=max_weight)
 
 
-
-
-@app.get("/pokemons/{number}/evolutions")
+@app.get("/pokemons/{number}/evolutions")  ## EXO 20.3
 def pokemons_evolution(number: int):
     print("Appel des évolutions du Pokémon")
-    return get_evolutions(number)
+    if get_pokemon_from_db(number) is None:
+        raise HTTPException(status_code=404, detail=f"Pokémon n°{number} introuvable")
+    print("Sortie de l'appel de la fonction get_pokemon_from_db")
+    racine = get_evolution_root_from_db(number)
+    print("Sortie de l'appel de la fonction get_evolution_root_from_db")
+    return get_evolution_tree_from_db(racine)
 
 
 

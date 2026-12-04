@@ -1,5 +1,5 @@
-from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api
-from repositories.pokemon_repository import presence_francaise, get_pokemon_from_db, import_from_api_2_db
+from clients.pokeapi import get_pokemon_from_api, get_species_from_api, get_types_from_api, get_pokemon_min_chaine
+from repositories.pokemon_repository import presence_francaise, get_pokemon_from_db, import_from_api_2_db, save_evolutions_in_db
 from schemas.pokemon import Pokemon
 
 
@@ -10,6 +10,8 @@ INTERNE_URL = "127.0.0.1"
 POKEAPI_URL = "https://pokeapi.co/api/v2/pokemon/"
 
 def pokemon_service(pokemon_number: int):
+    evolutions = get_pokemon_min_chaine(pokemon_number)
+    save_evolutions_in_db(evolutions)
     if presence_francaise(pokemon_number):
         print("Présent dans le SQL en français")
         result = get_pokemon_from_db(pokemon_number)
@@ -49,7 +51,6 @@ def pokemon_service(pokemon_number: int):
         )
         import_from_api_2_db(pokemon)
         return pokemon
-
 
 
 

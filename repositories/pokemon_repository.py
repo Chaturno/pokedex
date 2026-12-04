@@ -153,6 +153,7 @@ def get_records_from_db():
      }
 
 def get_search_from_db(name: Optional[str] = None, type: Optional[str] = None, min_height: Optional[int] = None, max_height: Optional[int] = None, min_weight: Optional[int] = None, max_weight : Optional[int] = None):
+     print("Lancement de la fonction get_search_from_db")
      connection = get_connection()
      connection.row_factory = sqlite3.Row
      try:
@@ -188,3 +189,58 @@ def get_search_from_db(name: Optional[str] = None, type: Optional[str] = None, m
                results.append(pokemon)
 
      return {"count": len(results), "results": results}
+
+def save_evolutions_in_db(evolutions: list):
+     print("Lancement de la fonction save_evolutions_in_db")
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          for evolution in evolutions:
+               cursor.execute("SELECT * FROM pokemon_evolutions WHERE from_number = ? AND to_number = ?",
+                              (evolution["from_number"], evolution["to_number"]))
+               if cursor.fetchone() is None:
+                    cursor.execute("INSERT INTO pokemon_evolutions (from_number, to_number) VALUES (?, ?)",
+                                   (evolution["from_number"], evolution["to_number"]))
+          connection.commit()
+     finally:
+          connection.close()
+
+def get_evolution_root_from_db(pokemon_number: int):
+     print("Lancement de la fonction get_evolution_root_from_db")
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          racine = pokemon_number
+          cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine,))
+          row = cursor.fetchone()
+          while row is not None:
+               racine = row[0]
+               cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine,))
+               row = cursor.fetchone()
+     finally:
+          connection.close()
+     return racine
+
+
+def get_evolution_tree_from_db(pokemon_number: int):
+     print("Lancement de la fonction get_evolution_tree_from_db")
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("SELECT name_fr FROM pokemon WHERE number = ?", (pokemon_number,))
+          row = cursor.fetchone()
+          cursor.execute("SELECT to_number FROM pokemon_evolutions WHERE from_number = ?", (pokemon_number,))
+          rows = cursor.fetchall()
+     finally:
+          connection.close()
+
+     if row is None:
+          name = "?"
+     else:
+          name = row[0]
+
+     evolutions = []
+     for evolution in rows:
+          evolutions.append(get_evolution_tree_from_db(evolution[0]))
+
+     return {"number": pokemon_number, "name": name, "evolutions": evolutions}
