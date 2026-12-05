@@ -1,8 +1,9 @@
 import json
+import sqlite3
 
 import requests
-from db.database_connexion import get_connection
-from schemas.pokemon import Pokemon
+from db.database import get_connection
+from schemas.pokemon import Pokemon, PokemonType, Attack
 from typing import Optional
 
 def import_from_api_2_db(pokemon: Pokemon):
@@ -54,6 +55,29 @@ def get_pokemon_from_db(pokemon_number: int):
           evolves_from_number=row[7],
      )
 
+def get_type_from_db(type_name: str):  ## EXO 12.5
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("SELECT id, name, name_fr FROM pokemon_types WHERE name = ?", (type_name,))
+          row = cursor.fetchone()
+     finally:
+          connection.close()
+
+     if row is None:
+          return None
+     return PokemonType(id=row[0], name=row[1], name_fr=row[2])
+
+
+def save_type_in_db(pokemon_type: PokemonType):  ## EXO 12.5
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("INSERT OR REPLACE INTO pokemon_types (id, name, name_fr) VALUES (?, ?, ?)",
+                         (pokemon_type.id, pokemon_type.name, pokemon_type.name_fr))
+          connection.commit()
+     finally:
+          connection.close()
 
 def get_all_pokemons_from_db():
      connection = get_connection()
@@ -102,25 +126,20 @@ def get_types_from_db():
      connection = get_connection()
      try:
           cursor = connection.cursor()
-          cursor.execute("SELECT COUNT(*) FROM pokemon WHERE types LIKE 'Eau'")
-          total_pokemons_eau = cursor.fetchone()[0]
-
-          cursor = connection.cursor()
-          cursor.execute("SELECT COUNT(*) FROM pokemon WHERE types LIKE 'Feu'")
-          total_pokemons_feu = cursor.fetchone()[0]
-
-          cursor = connection.cursor()
-          cursor.execute("SELECT COUNT(*) FROM pokemon WHERE types LIKE 'Plante'")
-          total_pokemons_plante = cursor.fetchone()[0]
-
+          cursor.execute("""
+               SELECT pokemon_types.name_fr, COUNT(*)
+               FROM pokemon_types
+               JOIN pokemon ON pokemon.types LIKE '%"' || pokemon_types.name_fr || '"%'
+               GROUP BY pokemon_types.name_fr
+          """)
+          rows = cursor.fetchall()
      finally:
           connection.close()
 
-     return {
-          "Le pokemon eau": total_pokemons_eau,
-          "Le pokemon feu": total_pokemons_feu,
-          "Le pokemon plante": total_pokemons_plante
-     }
+     repartition = {}
+     for row in rows:
+          repartition[row[0]] = row[1]
+     return repartition
 
 def get_records_from_db():
      connection = get_connection()
@@ -138,8 +157,7 @@ def get_records_from_db():
      finally:
           connection.close()
 
-     return {
-          "tallest": 
+     return {"tallest":
           {"number": tallest[0], 
           "name_fr": tallest[1], 
           "height": tallest[2]},
@@ -211,11 +229,11 @@ def get_evolution_root_from_db(pokemon_number: int):
      try:
           cursor = connection.cursor()
           racine = pokemon_number
-          cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine,))
+          cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine))
           row = cursor.fetchone()
           while row is not None:
                racine = row[0]
-               cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine,))
+               cursor.execute("SELECT from_number FROM pokemon_evolutions WHERE to_number = ?", (racine))
                row = cursor.fetchone()
      finally:
           connection.close()
@@ -244,3 +262,37 @@ def get_evolution_tree_from_db(pokemon_number: int):
           evolutions.append(get_evolution_tree_from_db(evolution[0]))
 
      return {"number": pokemon_number, "name": name, "evolutions": evolutions}
+
+def get_attack_from_db(attack_id: int):  ## EXO 21.2
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("SELECT id, name, name_fr, type, power, accuracy, pp FROM attacks WHERE id = ?", (attack_id,))
+          row = cursor.fetchone()
+     finally:
+          connection.close()
+
+     if row is None:
+          return None
+     return Attack(id=row[0], name=row[1], name_fr=row[2], type=row[3], power=row[4], accuracy=row[5], pp=row[6])
+
+
+def save_attack_in_db(attack: Attack):  ## EXO 21.2
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("INSERT INTO attacks (id, name, name_fr, type, power, accuracy, pp) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                         (attack.id, attack.name, attack.name_fr, attack.type, attack.power, attack.accuracy, attack.pp))
+          connection.commit()
+     finally:
+          connection.close()
+
+
+def save_pokemon_attack_in_db(pokemon_id: int, attack_id: int):  ## EXO 21.2
+     connection = get_connection()
+     try:
+          cursor = connection.cursor()
+          cursor.execute("INSERT INTO pokemon_attacks (pokemon_id, attack_id) VALUES (?, ?)", (pokemon_id, attack_id))
+          connection.commit()
+     finally:
+          connection.close()

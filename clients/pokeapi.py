@@ -7,20 +7,17 @@ from schemas.pokemon import Pokemon
 BASE_URL = "https://pokeapi.co/api/v2/pokemon/"
 SPECIES_URL = "https://pokeapi.co/api/v2/pokemon-species/"
 EVOLUTION_CHAIN_URL = "https://pokeapi.co/api/v2/evolution-chain/"
+ATTACK_URL = "https://pokeapi.co/api/v2/move/"
 
 def get_pokemon_from_api(pokemon_number: int):
     response = requests.get(
-        BASE_URL + f"{pokemon_number}",
-        timeout=10
-    )
+        BASE_URL + f"{pokemon_number}")
     response.raise_for_status()
     return response.json()
 
 def get_species_from_api(pokemon_number: int):
     response = requests.get(
-        SPECIES_URL + f"{pokemon_number}",
-        timeout=10
-    )    
+        SPECIES_URL + f"{pokemon_number}")    
     response.raise_for_status()
     return response.json()
 
@@ -59,80 +56,11 @@ def get_pokemon_min_chaine(pokemon_number: int): ## EXO 20.2
             etapes.append(etape_suivante)
 
     return evolutions
-    
 
-
-
-
-
-
-
-        
-
-
-
-
-"""
-            previous_species = pokemon_species["evolves_from_species"]
-        if previous_species is not None:
-            previous_number = int(previous_species["url"].rstrip("/").split("/")[-1])
-            if previous_number > 151:
-                previous_number = None
-
-        pokemon = Pokemon(
-            number=pokemon_data["id"],
-            name=pokemon_data["name"],
-            name_fr=next(nom["name"] for nom in pokemon_species["names"] if nom["language"]["name"] == "fr"),
-            types=pokemon_types,
-            image_url=pokemon_data["sprites"]["front_default"] or "",
-            height=pokemon_data["height"],
-            weight=pokemon_data["weight"],
-            evolves_from_number=previous_number,
-        )
-        import_from_api_2_db(pokemon)
-        return pokemon
-
-"""
-    
-
-
-"""
-else:
-        print("Absent dans le SQL")
-        pokemon_data = get_pokemon_from_api(pokemon_number)
-        pokemon_species = get_species_from_api(pokemon_number)
-
-        pokemon_types = []
-        for element in pokemon_data["types"]:
-            types_data = get_types_from_api(element["type"]["url"])
-            nom_fr = next(nom["name"] for nom in types_data["names"] if nom["language"]["name"] == "fr")
-            pokemon_types.append(nom_fr)
-
-        previous_number = None
-        previous_species = pokemon_species["evolves_from_species"]
-        if previous_species is not None:
-            previous_number = int(previous_species["url"].rstrip("/").split("/")[-1])
-            if previous_number > 151:
-                previous_number = None
-
-        pokemon = Pokemon(
-            number=pokemon_data["id"],
-            name=pokemon_data["name"],
-            name_fr=next(nom["name"] for nom in pokemon_species["names"] if nom["language"]["name"] == "fr"),
-            types=pokemon_types,
-            image_url=pokemon_data["sprites"]["front_default"] or "",
-            height=pokemon_data["height"],
-            weight=pokemon_data["weight"],
-            evolves_from_number=previous_number,
-        )
-        import_from_api_2_db(pokemon)
-        return pokemon
-
-
-"""
-
-
-
+def get_attack_from_api(attack_number: int):  ## EXO 21.2
+    response = requests.get(ATTACK_URL + f"{attack_number}")
+    response.raise_for_status()
+    return response.json()
 
 
 
