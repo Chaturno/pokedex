@@ -40,7 +40,7 @@ def get_pokemon(number: int):
 @app.get("/pokemons_from_API/{number}")
 def get_pokemon_byAPI(number: int): ### Fonction volontairement créée pour récupérer les infos du Pokémon depuis l'API du serveur
     if number > 151:
-        return("Toujours plus !!!! Le pokémon recherché est en dehors de la 1re génération. Merci de rester entre 1 et 151")
+        return("Le pokémon recherché est en dehors de la 1re génération. Merci de rester entre 1 et 151")
     pokemon = get_pokemon_from_api(number)
     if pokemon is None:
         raise HTTPException(status_code=404, detail=f"Pokémon n°{number} introuvable")
